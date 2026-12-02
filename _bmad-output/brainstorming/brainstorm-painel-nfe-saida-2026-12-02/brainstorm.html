@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de NF-e de saída: brainstorming</title>
+<style>
+:root{
+  --paper:#f3efe2; --paper2:#e9e3d0; --ink:#15171c; --mut:#5d6068; --line:#15171c;
+  --ok:#1b7a4b; --bad:#b3261e; --can:#55606e; --den:#9a5b00; --proc:#1d5fa8;
+  --night:#0f1a17; --night2:#16251f; --mint:#9fe3bf;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;font-size:16px;
+  background-image:linear-gradient(rgba(21,23,28,.035) 1px,transparent 1px);background-size:100% 28px}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.mono{font-family:var(--mono)}
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--paper);border-bottom:3px double var(--paper)}
+nav.top .in{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;scrollbar-width:thin;max-width:1120px;margin:0 auto}
+nav.top a{flex:none;text-decoration:none;font-family:var(--mono);font-size:11px;padding:5px 9px;border:1px solid rgba(243,239,226,.3);border-radius:2px;color:var(--paper);white-space:nowrap}
+nav.top a b{opacity:.55;font-weight:400;margin-right:5px}
+nav.top a.on{background:var(--paper);color:var(--ink)}
+nav.top a.syn{border-color:var(--mint);color:var(--mint)}
+nav.top a.syn.on{background:var(--mint);color:var(--ink)}
+/* stamps */
+.stamp{display:inline-block;font-family:var(--mono);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:11px;padding:3px 8px;border:2px solid currentColor;border-radius:3px;transform:rotate(-2.5deg);line-height:1.2;white-space:nowrap}
+.stamp.big{font-size:clamp(15px,3.2vw,24px);padding:6px 14px;border-width:3px}
+.s-ok{color:var(--ok)}.s-bad{color:var(--bad)}.s-can{color:var(--can)}.s-den{color:var(--den)}.s-proc{color:var(--proc)}
+/* hero DANFE */
+.danfe{margin:22px 0 10px;border:2px solid var(--line);background:var(--paper);box-shadow:6px 6px 0 var(--ink)}
+.danfe .row{display:grid;border-bottom:1.5px solid var(--line)}
+.danfe .row:last-child{border-bottom:0}
+.r1{grid-template-columns:1.2fr 2fr 1fr}
+.r2{grid-template-columns:1fr 1fr}
+.r3{grid-template-columns:repeat(4,1fr)}
+.cell{padding:9px 12px;border-right:1.5px solid var(--line);min-width:0}
+.cell:last-child{border-right:0}
+.cell .v{font-family:var(--mono);font-size:13.5px;overflow-wrap:anywhere}
+.cell h1{font-family:var(--serif);font-size:clamp(24px,4.6vw,42px);line-height:1.08;margin:4px 0 4px;letter-spacing:-.01em}
+.cell p{margin:4px 0 0;color:var(--mut);font-size:14.5px}
+.bars{height:46px;margin-top:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px,var(--ink) 13px 14px,transparent 14px 17px)}
+.keybox{cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;width:100%}
+.keybox .v{letter-spacing:.06em;font-size:clamp(11px,2.2vw,15px);word-spacing:.35em}
+.keybox:hover .v{background:rgba(27,122,75,.12)}
+.copied{color:var(--ok);font-family:var(--mono);font-size:11px;margin-left:8px;opacity:0;transition:opacity .2s}
+.copied.show{opacity:1}
+.stat{text-align:center}
+.stat .n{font-family:var(--serif);font-size:clamp(28px,6vw,46px);line-height:1}
+.legend{display:flex;flex-wrap:wrap;gap:12px 16px;padding:14px 4px 4px;align-items:center}
+.lead{max-width:760px;margin:22px 0 4px;font-size:17px}
+/* sections */
+section.sec{padding:46px 0 10px;position:relative}
+.sh{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap}
+.sh .no{font-family:var(--mono);font-size:12px;border:2px solid var(--ink);padding:6px 10px;white-space:nowrap;background:var(--paper)}
+.sh h2{font-family:var(--serif);font-size:clamp(24px,4.4vw,36px);margin:0;line-height:1.1}
+.sh .sub{color:var(--mut);margin:4px 0 0;font-size:14.5px;max-width:720px}
+.sh .tt{flex:1;min-width:230px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.grid.w2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.card{border:1.5px solid var(--line);background:rgba(255,255,255,.45);padding:12px 14px}
+.idea{margin:0;padding:7px 0 7px 14px;position:relative;font-size:15px;border-top:1px dotted rgba(21,23,28,.3)}
+.idea:first-of-type{border-top:0}
+.idea::before{content:"";position:absolute;left:0;top:14px;width:6px;height:6px;background:var(--ink)}
+.idea b{font-weight:650}
+hr.sep{border:0;border-top:3px double var(--ink);margin:46px 0 0}
+/* 1 personas */
+.persona{display:flex;flex-direction:column;gap:6px}
+.persona .hd{display:flex;gap:10px;align-items:center}
+.av{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:18px;flex:none}
+.persona h3{margin:0;font-size:15.5px;line-height:1.2}
+.persona .sit{margin-left:auto}
+/* 2 questions */
+.ofc{border:2px solid var(--proc);background:#eaf1fa;padding:0;position:relative}
+.ofc .bar{background:var(--proc);color:#fff;padding:8px 14px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ofc .grp{padding:12px 14px 6px;border-top:1px solid rgba(29,95,168,.35)}
+.ofc .grp:first-of-type{border-top:0}
+.ofc h3{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--proc);margin:0 0 6px}
+.q{display:flex;gap:10px;margin:0 0 9px;font-size:15px}
+.q::before{content:"?";flex:none;width:22px;height:22px;border:2px solid var(--proc);color:var(--proc);font-family:var(--mono);font-weight:700;display:grid;place-items:center;font-size:13px;border-radius:50%;background:#fff;margin-top:1px}
+/* 3 reverse */
+.rv{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);background:#fffdf5}
+.rv+.rv{border-top:0}
+.rv>div{padding:10px 14px;font-size:14.5px}
+.rv .f{border-right:1.5px dashed var(--line);background:repeating-linear-gradient(135deg,rgba(179,38,30,.07) 0 6px,transparent 6px 12px)}
+.rv .i{background:rgba(27,122,75,.07)}
+.rv .tag{display:block;margin-bottom:4px}
+.rvh{display:grid;grid-template-columns:1fr 1fr;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.rvh span{padding:6px 14px;color:#fff}
+.rvh .a{background:var(--bad)}.rvh .b{background:var(--ok)}
+@media(max-width:700px){.rv{grid-template-columns:1fr}.rv .f{border-right:0;border-bottom:1.5px dashed var(--line)}.rvh{display:none}}
+/* 4 cross */
+.src h3{margin:0 0 2px;font-family:var(--serif);font-size:18px}
+.src .vis{margin:8px 0 10px;padding:8px;background:var(--paper2);border:1px solid rgba(21,23,28,.25)}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--ink);font-family:var(--mono);font-size:12px}
+.tl li{position:relative;padding:3px 0}
+.tl li::before{content:"";position:absolute;left:-25px;top:7px;width:11px;height:11px;border:2px solid var(--ink);background:var(--paper);border-radius:50%}
+.tl li.bad::before{background:var(--bad);border-color:var(--bad)}
+.tl li.ok::before{background:var(--ok);border-color:var(--ok)}
+.tl li.can::before{background:var(--can);border-color:var(--can)}
+.sem{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+.sem span{display:flex;align-items:center;gap:7px}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid var(--ink)}
+.dot.g{background:var(--ok)}.dot.r{background:var(--bad)}
+.thirty{display:flex;gap:2px;align-items:flex-end;height:40px}
+.thirty i{flex:1;background:var(--ok);display:block;min-height:6px}
+.thirty i.h{background:var(--bad)}
+.day{font-family:var(--mono);font-size:12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+.day .d{border-bottom:2px solid var(--ink);font-weight:700}
+.day .sub{border-bottom:2px solid var(--ink);text-align:right}
+kbd{font-family:var(--mono);border:1.5px solid var(--ink);border-bottom-width:3px;padding:1px 9px;background:#fff;border-radius:3px;font-size:14px}
+/* 5 scamper */
+.sc{display:grid;grid-template-columns:76px 1fr;gap:0;border:1.5px solid var(--line);background:rgba(255,255,255,.45);margin-bottom:10px}
+.sc .L{background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--serif);font-size:44px;font-weight:700;position:relative;padding:6px 0}
+.sc .L small{position:absolute;bottom:4px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.sc .L span{margin-bottom:14px}
+.sc .bd{padding:6px 14px}
+@media(max-width:480px){.sc{grid-template-columns:56px 1fr}.sc .L{font-size:32px}.sc .L small{font-size:8px}}
+/* 6 constraints */
+.cols3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.col h3{margin:0 0 8px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;color:#fff}
+.col.real h3{background:var(--ink)}
+.col.img h3{background:var(--den)}
+.col.act h3{background:var(--ok)}
+.col .card{margin-bottom:10px}
+.col.real .card{border-left:6px solid var(--ink)}
+.col.img .card{border:2px dashed var(--den);background:repeating-linear-gradient(135deg,rgba(154,91,0,.08) 0 6px,transparent 6px 12px)}
+.col.act .card{border:2px solid var(--ok);background:rgba(27,122,75,.1)}
+.col .card .idea{border:0;padding:0 0 0 14px}
+.col .card .idea::before{top:8px}
+.arrowflip{font-family:var(--mono);font-size:12px;color:var(--ok);margin-top:6px;display:block}
+/* 7 jewel */
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.duel .card{border-width:2px}
+.duel .vs{align-self:center;font-family:var(--serif);font-size:26px;font-style:italic}
+@media(max-width:700px){.duel{grid-template-columns:1fr}.duel .vs{text-align:center}}
+.kill{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1.5px solid var(--line);background:rgba(255,255,255,.45);padding:11px 14px;margin-bottom:9px}
+.kill .x{font-family:var(--mono);font-size:22px;color:var(--bad);font-weight:700}
+.kill .idea{border:0;padding:0}.kill .idea::before{display:none}
+@media(max-width:640px){.kill{grid-template-columns:auto 1fr}.kill .stamp{grid-column:1/-1;justify-self:start}}
+/* 8 cross matrix */
+.mx{display:grid;grid-template-columns:34px 1fr 1fr;grid-template-rows:auto auto auto auto;gap:0;position:relative;max-width:900px;margin:0 auto}
+.mx .ax{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:center;padding:6px}
+.mx .ay{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:center;display:flex;align-items:center;justify-content:center}
+.mx .c{border:1.5px solid var(--line);padding:14px;min-height:150px;background:rgba(255,255,255,.5);margin:-.75px}
+.mx .c h4{margin:0 0 6px;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.mx .c.q1{background:rgba(27,122,75,.1)}.mx .c.q4{background:rgba(179,38,30,.08)}
+.mx .c.q2,.mx .c.q3{background:rgba(29,95,168,.07)}
+.mx .c .idea{border:0;padding-left:0;font-size:14.5px}.mx .c .idea::before{display:none}
+.mx .c .none{color:var(--mut);font-size:13.5px;font-style:italic}
+.center{position:absolute;left:calc(34px + (100% - 34px)/2);top:calc(50% + 14px);transform:translate(-50%,-50%) rotate(-2deg);width:min(300px,52%);background:var(--ink);color:var(--paper);padding:10px 12px;border:3px double var(--paper);box-shadow:0 0 0 3px var(--ink);z-index:2;font-size:13.5px}
+.center .lbl{color:var(--mint)}
+@media(max-width:700px){
+ .mx{display:block}.mx .ay,.mx .ax{display:none}
+ .center{position:static;transform:none;width:auto;margin:10px 0}
+ .mx .c{margin:0 0 -1.5px;min-height:0}
+ .mx .mob{display:block;font-family:var(--mono);font-size:10px;color:var(--mut);margin-bottom:6px}
+}
+.mx .mob{display:none}
+.side{margin-top:14px}
+/* 9 empathy */
+.emp{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:0;position:relative;border:2px solid var(--ink);background:rgba(255,255,255,.4)}
+.emp .q{display:block;margin:0;padding:14px 16px 14px;border:1px solid var(--ink);min-height:130px;font-size:14.5px}
+.emp .q::before{display:none}
+.emp .q h4{margin:0 0 6px;font-family:var(--serif);font-size:22px}
+.emp .q .idea{border:0;padding:3px 0 3px 14px;font-size:14.5px}
+.emp .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;border:4px solid var(--paper);z-index:2;line-height:1.2}
+.emp .ou{grid-column:1/-1}
+@media(max-width:620px){.emp{grid-template-columns:1fr}.emp .core{display:none}}
+.emp .tk{display:block;font-family:var(--mono);font-size:12px;color:var(--ok);margin-top:5px}
+/* 10 hats */
+.hat{border:1.5px solid var(--line);border-top-width:10px;background:rgba(255,255,255,.55);padding:10px 14px}
+.hat h3{margin:0 0 4px;font-family:var(--serif);font-size:19px}
+.hat .idea{border:0;padding-left:14px}
+.hw{border-top-color:#fff;box-shadow:inset 0 10px 0 -9px var(--ink);border-top-color:#d9d9d9}
+.hr{border-top-color:#c8372d}.hy{border-top-color:#e2b100}.hb{border-top-color:#15171c}.hg{border-top-color:#2f8a4f}.hu{border-top-color:#2f6fbd}
+.rate{height:22px;border:2px solid var(--ink);background:#fff;position:relative;margin:8px 0 2px}
+.rate i{position:absolute;left:0;top:0;bottom:0;width:9.714%;background:var(--bad)}
+/* 11 ladder */
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:0;margin-top:6px}
+.step{border:2px solid var(--ink);background:rgba(255,255,255,.55);padding:12px 12px 14px;margin-left:-2px}
+.step:nth-child(1){min-height:150px;background:var(--ink);color:var(--paper)}
+.step:nth-child(2){min-height:300px}
+.step:nth-child(3){min-height:410px}
+.step:nth-child(4){min-height:500px;background:repeating-linear-gradient(135deg,rgba(21,23,28,.05) 0 8px,transparent 8px 16px),rgba(255,255,255,.55);border-style:dashed}
+.step h3{margin:0 0 2px;font-family:var(--serif);font-size:30px;line-height:1}
+.step .lbl{color:inherit;opacity:.65}
+.step .idea{font-size:14px;border-top:1px dotted currentColor}
+.step:nth-child(1) .idea::before{background:var(--paper)}
+.step a{color:var(--mint)}
+.wall{margin-top:16px;border:3px solid var(--bad);padding:12px 16px;background:rgba(179,38,30,.07);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.wall .idea{border:0;padding:0 0 0 14px;flex:1;min-width:230px}
+@media(max-width:820px){
+ .ladder{grid-template-columns:1fr;gap:10px}
+ .step{margin-left:0!important;min-height:0!important}
+ .step:nth-child(2){margin-left:18px!important}.step:nth-child(3){margin-left:36px!important}.step:nth-child(4){margin-left:54px!important}
+}
+/* 12 genie */
+.gn{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:stretch;margin-bottom:12px}
+.gn .b{border:1.5px solid var(--line);padding:10px 12px;font-size:14.5px;background:rgba(255,255,255,.5)}
+.gn .w{background:#fff6d6;border-color:#c79700}
+.gn .m{background:#2a1a2e;color:#f3e8f5;border-color:#2a1a2e}
+.gn .m .lbl{color:#d7a8e6}
+.gn .fx{background:rgba(27,122,75,.12);border-color:var(--ok)}
+.gn .ar{display:grid;place-items:center;font-family:var(--mono);font-size:20px}
+.gn .idea{display:none}
+.gn .b .lbl{display:block;margin-bottom:4px}
+@media(max-width:760px){.gn{grid-template-columns:1fr}.gn .ar{transform:rotate(90deg);height:26px}}
+/* 13 wildcards */
+.wc{border:2px solid var(--ink);padding:14px;background:#fffdf5;position:relative}
+.wc.pro{transform:rotate(-.6deg);border-style:dashed}
+.wc.ana{transform:rotate(.6deg);background:var(--paper2)}
+.wc .idea{border:0;padding:0 0 0 14px;font-size:15px}
+.wc .idea::before{top:9px}
+.wc .lbl{display:block;margin-bottom:6px}
+@media(max-width:700px){.wc.pro,.wc.ana{transform:none}}
+/* 14 worst */
+.wst{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);margin-bottom:10px;background:#fffdf5}
+.wst .p{padding:11px 14px;border-right:1.5px solid var(--line);background:repeating-linear-gradient(0deg,rgba(179,38,30,.07) 0 3px,transparent 3px 6px)}
+.wst .p .t{font-family:var(--mono);font-size:13px;background:#fff;border:1.5px dashed var(--bad);padding:6px 8px;margin:6px 0 0;color:var(--bad);overflow-wrap:anywhere}
+.wst .g{padding:11px 14px;background:rgba(27,122,75,.08)}
+.wst .idea{border:0;padding:0;font-size:14.5px}.wst .idea::before{display:none}
+@media(max-width:700px){.wst{grid-template-columns:1fr}.wst .p{border-right:0;border-bottom:1.5px solid var(--line)}}
+/* synthesis */
+.synth{background:var(--night);color:#e9f2ec;margin-top:60px;padding:0 0 70px;position:relative;
+  background-image:radial-gradient(rgba(159,227,191,.09) 1px,transparent 1px);background-size:22px 22px}
+.synth::before{content:"";display:block;height:14px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,var(--paper) 14px 28px)}
+.synth .lbl{color:#8fb7a3}
+.synth h2{font-family:var(--serif);font-size:clamp(30px,6vw,56px);margin:34px 0 6px;line-height:1.05}
+.synth .lead{color:#b9d1c5}
+.sy-h{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);margin:46px 0 14px;display:flex;align-items:center;gap:12px}
+.sy-h::after{content:"";flex:1;border-top:1px solid rgba(159,227,191,.4)}
+.dirs{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+.dir{background:var(--night2);border:2px solid var(--mint);padding:16px 16px 18px;position:relative}
+.dir .nm{font-family:var(--serif);font-size:62px;line-height:.9;color:var(--mint);margin:0 0 4px}
+.dir h3{margin:0 0 8px;font-family:var(--serif);font-size:21px;line-height:1.15}
+.dir p{margin:0 0 10px;font-size:15px;color:#d4e4db}
+.dir .door{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;background:var(--mint);color:var(--night);margin-bottom:10px}
+.dir .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:11.5px;border:1px solid rgba(159,227,191,.55);padding:2px 7px;color:#cfe8da}
+.slab{margin-top:14px;border:3px double var(--mint);background:linear-gradient(180deg,#1b3329,#16251f);padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
+.slab .nm{font-family:var(--serif);font-size:62px;line-height:.9;color:var(--mint)}
+.slab h3{margin:0 0 6px;font-family:var(--serif);font-size:21px}
+.slab p{margin:0;color:#d4e4db;font-size:15px}
+.slab .inneg{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.slab .stamp{color:#ffb4a8}
+@media(max-width:900px){.dirs{grid-template-columns:1fr}.slab{grid-template-columns:1fr}.dir .nm,.slab .nm{font-size:46px}}
+.hub{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;align-items:center}
+.hub .spoke{border:1.5px solid rgba(159,227,191,.6);padding:12px;background:var(--night2);text-align:center;font-family:var(--mono);font-size:13px}
+.hub .core{border:3px solid var(--mint);background:var(--night2);padding:16px;text-align:center}
+.hub .core .stamp{color:var(--mint);margin-bottom:8px}
+.hub .core p{margin:6px 0 0;font-size:15px;color:#d4e4db}
+.hub .col2{display:grid;gap:10px}
+.hub .dep{display:block;margin-top:8px;font-family:var(--mono);font-size:12px;color:#ffd48a}
+@media(max-width:820px){.hub{grid-template-columns:1fr}}
+.doors{display:grid;grid-template-columns:1fr 60px 1fr;gap:10px;align-items:stretch}
+.doors .dr{border:2px solid var(--mint);padding:14px;background:var(--night2)}
+.doors .dr h4{margin:0 0 4px;font-family:var(--serif);font-size:20px}
+.doors .dr p{margin:0;font-size:14.5px;color:#cfe3d8}
+.doors .mid{display:grid;place-items:center;font-family:var(--mono);color:var(--mint);font-size:22px}
+.onev{margin-top:12px;border:2px dashed var(--mint);padding:12px 16px;text-align:center;font-size:16px;font-family:var(--serif)}
+@media(max-width:760px){.doors{grid-template-columns:1fr}.doors .mid{transform:rotate(90deg);height:24px}}
+.out{display:flex;flex-wrap:wrap;gap:8px}
+.out span{border:1.5px solid #ff9a8c;color:#ffc9c0;padding:5px 10px;font-size:14px;position:relative;background:rgba(179,38,30,.1)}
+.out span.fiscal{border-style:dashed;background:rgba(179,38,30,.22);font-weight:600}
+.dep8{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.dep8 div{border:1.5px solid #ffd48a;background:rgba(255,212,138,.07);padding:10px 12px 10px 44px;position:relative;font-size:14.5px;color:#fbe9c4}
+.dep8 div::before{content:"";position:absolute;left:12px;top:11px;width:20px;height:20px;border:2px solid #ffd48a}
+.dep8 div b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:#ffd48a;font-weight:400}
+.note{margin-top:12px;color:#ffd48a;font-size:14.5px}
+.decision{margin-top:50px;border:3px double var(--mint);background:var(--night2);padding:22px 22px 26px;position:relative}
+.decision .stamp{color:var(--mint);position:absolute;right:16px;top:-16px;background:var(--night)}
+.decision p{font-family:var(--serif);font-size:clamp(20px,3.6vw,30px);margin:8px 0 0;line-height:1.25}
+footer{padding:26px 0 40px;font-family:var(--mono);font-size:12px;color:var(--mut)}
+.synth ~ footer{background:var(--night);color:#8fb7a3}
+@media(max-width:700px){.r1{grid-template-columns:1fr}.r1 .cell{border-right:0;border-bottom:1.5px solid var(--line)}.r1 .cell:last-child{border-bottom:0}.r3{grid-template-columns:1fr 1fr}.r3 .cell:nth-child(2){border-right:0}.r3 .cell:nth-child(-n+2){border-bottom:1.5px solid var(--line)}}
+@media print{nav.top{display:none}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Seções"><div class="in" id="nav">
+<a href="#s1"><b>01</b>Papéis</a><a href="#s2"><b>02</b>Perguntas</a><a href="#s3"><b>03</b>Reverso</a><a href="#s4"><b>04</b>Referências</a><a href="#s5"><b>05</b>SCAMPER</a><a href="#s6"><b>06</b>Restrições</a><a href="#s7"><b>07</b>Joia</a><a href="#s8"><b>08</b>Cenários</a><a href="#s9"><b>09</b>Empatia</a><a href="#s10"><b>10</b>Chapéus</a><a href="#s11"><b>11</b>Escada</a><a href="#s12"><b>12</b>Gênio</a><a href="#s13"><b>13</b>Curingas</a><a href="#s14"><b>14</b>Pior ideia</a><a class="syn" href="#sintese">Síntese</a>
+</div></nav>
+
+<header class="wrap">
+<div class="danfe">
+  <div class="row r1">
+    <div class="cell"><div class="lbl">Documento auxiliar</div><div class="v" style="font-size:15px;margin-top:4px">BRAINSTORM<br>Saída · 2026-12-02</div><div style="margin-top:8px"><span class="stamp s-ok">Sessão completa</span></div></div>
+    <div class="cell"><div class="lbl">Tema da sessão</div><h1>Painel de NF-e de saída do Grupo Skill</h1><p>Acompanhamento e consulta de NF-e emitida, multiempresa e multiusuário. A V1 cobre só NF-e de saída.</p></div>
+    <div class="cell"><div class="lbl">Série / modo</div><div class="v" style="margin-top:4px">modo: autônomo<br>status: complete<br>atualizado: 2026-12-02 01:09</div><div class="bars" aria-hidden="true"></div></div>
+  </div>
+  <div class="row" style="grid-template-columns:1fr"><div class="cell"><div class="lbl">Objetivo</div><div class="v" style="font-family:var(--serif);font-size:18px">Chegar às direções de produto mais valiosas para a V1 e ao que fica fora dela.</div></div></div>
+  <div class="row" style="grid-template-columns:1fr"><div class="cell"><div class="lbl">Chave de acesso (ilustrativa, clique para copiar)</div>
+    <button class="keybox" id="key" type="button" aria-label="Copiar chave de acesso ilustrativa"><span class="v" id="keyv">3512 0200 0000 0000 0000 5500 1000 0001 7510 0000 0175</span><span class="copied" id="copied">copiada</span></button></div></div>
+  <div class="row r3">
+    <div class="cell stat"><div class="n">14</div><div class="lbl">técnicas</div></div>
+    <div class="cell stat"><div class="n">104</div><div class="lbl">ideias</div></div>
+    <div class="cell stat"><div class="n">12</div><div class="lbl">perguntas abertas</div></div>
+    <div class="cell stat"><div class="n">4</div><div class="lbl">direções da V1</div></div>
+  </div>
+</div>
+<div class="legend" aria-label="Situações da NF-e que guiam a leitura">
+  <span class="lbl">Situações:</span>
+  <span class="stamp s-ok">Autorizada</span><span class="stamp s-bad">Rejeitada</span><span class="stamp s-can">Cancelada</span><span class="stamp s-den">Denegada</span><span class="stamp s-proc">Em processamento</span>
+</div>
+<p class="lead">Quatorze técnicas, uma pergunta de fundo: o que um painel de consulta de notas precisa fazer bem na V1 para o fiscal confiar nele e o atendimento resolver uma segunda via sozinho. Cada técnica abaixo vira um documento diferente. A síntese, no fim, é a nota que vale.</p>
+</header>
+
+<main class="wrap">
+
+<!-- 01 -->
+<section class="sec" id="s1">
+<div class="sh"><span class="no">TÉCNICA 01/14</span><div class="tt"><h2>Role Playing</h2><p class="sub">Pessoas do dia a dia: fiscal, atendimento, gestor, contador externo, admin. Cada ficha é um usuário com o que ele precisaria ver.</p></div></div>
+<div class="grid">
+ <article class="card persona"><div class="hd"><span class="av" style="background:#f4d4d0">F</span><h3>Fiscal multi-CNPJ</h3><span class="stamp s-bad sit">Rejeitada</span></div>
+  <p class="idea" data-i><b>Abre e vê só o que exige ação.</b> Fila "precisa de atenção" com rejeitadas sem reenvio autorizado, antes de qualquer total.</p>
+  <p class="idea" data-i>Rejeitada que já teve reenvio autorizado não conta como pendência: separar "rejeições em aberto" de "rejeições resolvidas por reenvio".</p></article>
+ <article class="card persona"><div class="hd"><span class="av" style="background:#d3ebdd">A</span><h3>Atendimento (segunda via)</h3><span class="stamp s-ok sit">Autorizada</span></div>
+  <p class="idea" data-i><b>Campo de busca único</b> que aceita número, chave (com ou sem espaços e pontos), CNPJ/CPF ou nome do destinatário.</p>
+  <p class="idea" data-i>Depois de achar a nota, botões grandes "Baixar DANFE" e "Baixar XML"; quando o arquivo não existe, mensagem dizendo o motivo (denegada não tem DANFE, arquivo indisponível na API).</p>
+  <p class="idea" data-i>Copiar a chave de acesso com um clique para colar em e-mail ou no portal da SEFAZ.</p></article>
+ <article class="card persona"><div class="hd"><span class="av" style="background:#d6e3f4">G</span><h3>Gestor</h3></div>
+  <p class="idea" data-i>Revisa o dia numa <b>matriz empresa x situação</b>, cada célula com contagem clicável que abre a lista correspondente.</p>
+  <p class="idea" data-i>Compara hoje com a média dos últimos dias para ver se uma empresa está fora do normal em rejeições.</p></article>
+ <article class="card persona"><div class="hd"><span class="av" style="background:#e6e0cf">C</span><h3>Contador ou auditor externo</h3></div>
+  <p class="idea" data-i>Acesso <b>só de leitura a um CNPJ específico</b>, sem enxergar as outras empresas do grupo.</p></article>
+ <article class="card persona"><div class="hd"><span class="av" style="background:#e2d4ee">AD</span><h3>Admin</h3></div>
+  <p class="idea" data-i>Tela para vincular usuário a CNPJs (quem vê o quê) é <b>pré-requisito do multiusuário, não extra</b>.</p></article>
+ <article class="card persona"><div class="hd"><span class="av" style="background:#dde0e4">?</span><h3>Quem confirma cancelamento</h3><span class="stamp s-can sit">Cancelada</span></div>
+  <p class="idea" data-i>Vê no detalhe a situação em destaque com data, hora e protocolo do evento de cancelamento.</p></article>
+ <article class="card persona"><div class="hd"><span class="av" style="background:#f3e3c2">CM</span><h3>Comercial</h3></div>
+  <p class="idea" data-i>Pergunta "a nota do cliente X saiu?" e usa busca por destinatário já filtrada nos últimos dias.</p></article>
+</div>
+</section>
+
+<!-- 02 -->
+<section class="sec" id="s2">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 02/14</span><div class="tt"><h2>Question Storming</h2><p class="sub">Só perguntas, sobre a API real, acesso e dados. Nenhuma resposta aqui: é a lista de dúvidas abertas que sobe para a reunião com o Grupo Skill.</p></div></div>
+<div class="ofc">
+ <div class="bar"><span>Ofício de dúvidas abertas · API real</span><span>12 perguntas · 0 respondidas</span></div>
+ <div class="grp"><h3>Contrato e filtros da API</h3>
+  <p class="q" data-q>A API real tem os mesmos filtros da simulada (destinatário sem acento e caixa, paginação até 200)? Se não, a busca por destinatário pode exigir índice próprio.</p>
+  <p class="q" data-q>Os CNPJs vêm de uma rota de empresas da API ou o painel mantém o cadastro?</p>
+  <p class="q" data-q>Até quantos meses para trás a API permite consultar?</p>
+  <p class="q" data-q>Data de emissão é horário de Brasília? Nota das 23h50 cai em que dia no filtro?</p></div>
+ <div class="grp"><h3>Rejeição, reenvio e eventos</h3>
+  <p class="q" data-q>A API real devolve código e motivo da rejeição nos eventos (cStat e xMotivo)?</p>
+  <p class="q" data-q>O vínculo rejeitada, reenvio autorizado existe na API real ou teria de ser inferido?</p>
+  <p class="q" data-q>"Em processamento" parado há horas deve virar ocorrência?</p>
+  <p class="q" data-q>Carta de correção e inutilização de numeração entram como eventos na V1?</p></div>
+ <div class="grp"><h3>Acesso e usuários</h3>
+  <p class="q" data-q>Como a API real autentica: um token do grupo ou um por empresa? Isso define onde mora o controle de acesso.</p>
+  <p class="q" data-q>Quem cria usuário: autocadastro (o template Supabase hoje tem sign-up aberto) ou convite feito por um admin?</p></div>
+ <div class="grp"><h3>Volume e desempenho</h3>
+  <p class="q" data-q>Qual a latência da API? Consolidado de vários CNPJs em 60 dias precisa de cache?</p>
+  <p class="q" data-q>Quantas notas por dia o grupo emite? O volume define paginação, export e cache.</p></div>
+</div>
+</section>
+
+<!-- 03 -->
+<section class="sec" id="s3">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 03/14</span><div class="tt"><h2>Reverse Brainstorming</h2><p class="sub">Como fazer o painel falhar? Cada falha foi virada do avesso e virou requisito. À esquerda a nota rejeitada, à direita a corrigida.</p></div></div>
+<div class="rvh"><span class="a">Falha</span><span class="b">Inverso</span></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Usuário vê nota de CNPJ que não deveria.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>O filtro de CNPJ é aplicado no servidor a partir do vínculo do usuário, nunca confiando no parâmetro vindo do navegador, com teste automatizado.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Sign-up aberto deixa qualquer pessoa entrar.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Desligar autocadastro e entrar só por convite.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Total do resumo não bate com a lista ao clicar.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Totais e lista usam o mesmo filtro, e a URL carrega o filtro para ser compartilhada.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Rejeição já resolvida aparece como problema e o fiscal perde confiança no painel.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Estado derivado "resolvida" com link para a nota autorizada.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Consolidado fica lento.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Resumo carrega primeiro, lista paginada sob demanda.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Botão de download que devolve 404 seco.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Estado de cada arquivo conhecido antes, botão desabilitado com motivo.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Usuário acha que o painel emite ou cancela nota.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Deixar claro que é consulta; ação fiscal continua no emissor/ERP.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Período padrão gigante deixa tudo lento e confuso.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Padrão "hoje", com atalhos ontem, 7 dias e mês.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Dado desatualizado sem aviso.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Mostrar "consultado às HH:MM" e botão atualizar.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Motivo de rejeição cru da SEFAZ que ninguém entende.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Mostrar código + motivo e, para os códigos mais comuns, uma dica do que costuma resolver.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Chave colada com pontos ou espaços não encontra nada.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Normalizar a entrada antes de buscar.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Export com CPF de destinatário pessoa física sem controle.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Export fora da V1 ou restrito, respeitando LGPD.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Busca por destinatário devolve centenas de notas sem ordem.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Ordenar por emissão mais recente e mostrar valor e empresa emitente na linha.</div></div>
+<div class="rv" data-i><div class="f"><span class="stamp s-bad tag">Rejeitada</span>Usuário com um só CNPJ vê seletor de empresa inútil.</div><div class="i"><span class="stamp s-ok tag">Autorizada</span>Seletor some quando só há uma empresa.</div></div>
+</section>
+
+<!-- 04 -->
+<section class="sec" id="s4">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 04/14</span><div class="tt"><h2>Cross-Pollination</h2><p class="sub">Rastreio de encomenda, painel de CI, extrato bancário, torre de controle, Gmail. Os desenhos de cada cartão são ilustrações do conceito, não dados.</p></div></div>
+<div class="grid w2">
+ <article class="card src"><span class="lbl">de onde veio</span><h3>Rastreio de encomenda</h3>
+  <div class="vis"><ul class="tl"><li>nota enviada</li><li class="bad">rejeição</li><li>reenvio</li><li class="ok">autorização</li><li class="can">cancelamento</li></ul></div>
+  <p class="idea" data-i>Linha do tempo vertical dos eventos da nota (envio, rejeição, reenvio, autorização, cancelamento) com horário.</p>
+  <p class="idea" data-i>Link permanente de cada nota (URL com a chave) para mandar a um colega.</p>
+  <p class="idea" data-i>A cadeia rejeitada, reenvio aparece nas duas pontas: a rejeitada aponta para a autorizada e vice-versa.</p></article>
+ <article class="card src"><span class="lbl">de onde veio</span><h3>Painel de CI</h3>
+  <div class="vis"><div class="sem"><span><i class="dot g"></i>sem pendência</span><span><i class="dot r"></i>rejeição em aberto</span></div></div>
+  <p class="idea" data-i>Semáforo por empresa na primeira dobra (verde sem pendência, vermelho com rejeição em aberto).</p></article>
+ <article class="card src"><span class="lbl">de onde veio</span><h3>Status page</h3>
+  <div class="vis"><div class="thirty" id="thirty" aria-hidden="true"></div><div class="lbl" style="margin-top:4px">30 dias · ilustração</div></div>
+  <p class="idea" data-i>Barrinhas de 30 dias por empresa com taxa de rejeição diária.</p></article>
+ <article class="card src"><span class="lbl">de onde veio</span><h3>Extrato bancário</h3>
+  <div class="vis"><div class="day"><span class="d">dia</span><span class="sub">subtotal emitido</span><span>nota</span><span style="text-align:right">valor</span><span>nota</span><span style="text-align:right">valor</span></div></div>
+  <p class="idea" data-i>Lista agrupada por dia com subtotal de valor emitido.</p>
+  <p class="idea" data-i>Filtro rápido por valor para achar a nota "de uns 3 mil do cliente tal".</p></article>
+ <article class="card src"><span class="lbl">de onde veio</span><h3>Torre de controle</h3>
+  <div class="vis"><span class="stamp s-proc">Em processamento &gt; X min</span></div>
+  <p class="idea" data-i>"Voos atrasados" são notas em processamento há mais de X minutos.</p></article>
+ <article class="card src"><span class="lbl">de onde veio</span><h3>Gmail</h3>
+  <div class="vis">atalho <kbd>/</kbd> foca o campo de busca</div>
+  <p class="idea" data-i>Busca como porta de entrada principal, atalho "/" para focar o campo.</p></article>
+ <article class="card src"><span class="lbl">de onde veio</span><h3>Helpdesk</h3>
+  <div class="vis"><span class="stamp s-can">Vista</span> <span class="stamp s-ok">Tratada</span></div>
+  <p class="idea" data-i>Marcar uma rejeição sem reenvio como "vista" ou "tratada" (estado do painel, não fiscal).</p></article>
+</div>
+</section>
+
+<!-- 05 -->
+<section class="sec" id="s5">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 05/14</span><div class="tt"><h2>SCAMPER</h2><p class="sub">Aplicado aos quatro blocos do caso: visão, busca, detalhe, ocorrências.</p></div></div>
+<div class="sc"><div class="L"><span>S</span><small>substituir</small></div><div class="bd">
+ <p class="idea" data-i>Em vez de alternar "por empresa" e "consolidado", um seletor multi-CNPJ onde "todas as minhas" é o padrão.</p></div></div>
+<div class="sc"><div class="L"><span>C</span><small>combinar</small></div><div class="bd">
+ <p class="idea" data-i>Busca e lista são a mesma tela; a lista filtrada por situação já tem campo de texto.</p>
+ <p class="idea" data-i>Ocorrências de reenvio vivem dentro do detalhe da nota em vez de tela separada.</p></div></div>
+<div class="sc"><div class="L"><span>A</span><small>adaptar</small></div><div class="bd">
+ <p class="idea" data-i>Cartões de total mostram quantidade e valor em reais.</p>
+ <p class="idea" data-i>Canceladas e denegadas com tratamento visual próprio, porque respondem perguntas diferentes (cancelamento é pedido da empresa, denegação é problema do destinatário).</p></div></div>
+<div class="sc"><div class="L"><span>M</span><small>modificar</small></div><div class="bd">
+ <p class="idea" data-i>O cartão "rejeitadas" se divide em "em aberto" e "resolvidas".</p></div></div>
+<div class="sc"><div class="L"><span>P</span><small>outro uso</small></div><div class="bd">
+ <p class="idea" data-i>O mesmo resumo diário vira e-mail automático para o responsável.</p></div></div>
+<div class="sc"><div class="L"><span>E</span><small>eliminar</small></div><div class="bd">
+ <p class="idea" data-i>Nada de gráfico na V1; números clicáveis bastam.</p>
+ <p class="idea" data-i>A tela de "ocorrências" vira um filtro pronto (rejeitadas em aberto, canceladas, denegadas) na mesma lista.</p></div></div>
+<div class="sc"><div class="L"><span>R</span><small>inverter</small></div><div class="bd">
+ <p class="idea" data-i>Começar pela pendência e não pelo total; a tela inicial lista o que precisa de atenção e os totais ficam ao lado.</p></div></div>
+</section>
+
+<!-- 06 -->
+<section class="sec" id="s6">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 06/14</span><div class="tt"><h2>Constraint Mapping</h2><p class="sub">Restrições reais e imaginadas da API. Uma delas mudou de lado e virou ativo.</p></div></div>
+<div class="cols3">
+ <div class="col real"><h3>Restrição real</h3>
+  <div class="card"><p class="idea" data-i>A lista não traz eventos: para mostrar "resolvida" na lista, a API precisa incluir reenviadaComo na listagem ou o painel busca o detalhe só das rejeitadas.</p></div>
+  <div class="card"><p class="idea" data-i>A API não controla acesso: o painel precisa de tabela usuário x empresa no Supabase e de chamar a API só pelo servidor.</p></div>
+  <div class="card"><p class="idea" data-i>Arquivos podem faltar: estado explícito por arquivo (disponível, indisponível, não se aplica).</p></div>
+  <div class="card"><p class="idea" data-i>Contrato real ainda não chegou: um adaptador entre painel e API, com implementação simulada e real trocáveis por variável de ambiente.</p></div>
+  <div class="card"><p class="idea" data-i>porPagina máximo 200: qualquer export grande precisa paginar no servidor.</p></div>
+  <div class="card"><p class="idea" data-i>A API simulada não tem login; a rota simulada não pode ficar exposta em produção quando a real chegar.</p></div>
+  <div class="card"><p class="idea" data-i>Valor das notas pode não vir na lista da API real; cartões em reais ficam condicionais ao contrato.</p></div></div>
+ <div class="col img"><h3>Restrição imaginada</h3>
+  <div class="card"><p class="idea" data-i>"Precisa sincronizar e guardar as notas num banco próprio." Para a V1, consultar ao vivo basta se a API aguentar.</p></div></div>
+ <div class="col act"><h3>Restrição virada em ativo</h3>
+  <div class="card"><p class="idea" data-i>O gerador determinístico serve de base de teste e de demo para o Leandro antes da API real existir.</p></div></div>
+</div>
+</section>
+
+<!-- 07 -->
+<section class="sec" id="s7">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 07/14</span><div class="tt"><h2>One Feature Only e Kill the Crown Jewel</h2><p class="sub">O que é núcleo de verdade? Primeiro sobra uma feature só. Depois cada joia é morta para ver quem sente falta.</p></div></div>
+<div class="duel">
+ <div class="card"><span class="lbl">Se só existisse uma feature</span><p class="idea" data-i style="border:0"><b>Achar uma nota e baixar o arquivo (segunda via)</b>, a dor mais frequente do dia a dia.</p></div>
+ <div class="vs">ou</div>
+ <div class="card"><span class="lbl">Se só existisse outra</span><p class="idea" data-i style="border:0"><b>Lista de rejeições em aberto do dia por empresa</b>, a dor de maior risco.</p></div>
+</div>
+<p class="lbl" style="margin:22px 0 10px">Matar a joia: o que acontece?</p>
+<div class="kill"><span class="x">X</span><p class="idea" data-i><b>Matar o consolidado:</b> o atendimento ainda vive, mas o fiscal que cuida de vários CNPJs perde o motivo de usar.</p><span class="stamp s-ok">Núcleo</span></div>
+<div class="kill"><span class="x">X</span><p class="idea" data-i><b>Matar a busca por destinatário:</b> segunda via sem número fica impossível.</p><span class="stamp s-ok">Núcleo</span></div>
+<div class="kill"><span class="x">X</span><p class="idea" data-i><b>Matar o download:</b> o painel ainda responde "saiu? foi cancelada?", então arquivos são importantes mas dependem da API.</p><span class="stamp s-proc">Importante, depende da API</span></div>
+<div class="kill"><span class="x">X</span><p class="idea" data-i><b>Matar o controle de acesso:</b> não dá, vira vazamento entre empresas.</p><span class="stamp s-bad">Núcleo inegociável</span></div>
+</section>
+<!-- 08 -->
+<section class="sec" id="s8">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 08/14</span><div class="tt"><h2>Scenario Cross</h2><p class="sub">Duas incertezas cruzadas: a API devolve arquivos? A API devolve o vínculo de reenvio? No centro, o movimento que vence nos quatro cenários.</p></div></div>
+<div class="mx">
+ <div></div><div class="ax">API devolve arquivos: sim</div><div class="ax">API devolve arquivos: não</div>
+ <div class="ay">vínculo: sim</div>
+ <div class="c q1"><span class="mob">arquivos sim, vínculo sim</span><h4>Arquivos e vínculo</h4><p class="none">Sem ideia própria no log. Entram os arquivos e o reenvio, conforme a API.</p></div>
+ <div class="c q2"><span class="mob">arquivos não, vínculo sim</span><h4>Só vínculo</h4><p class="none">Sem ideia própria no log. Vale o movimento central.</p></div>
+ <div class="ay">vínculo: não</div>
+ <div class="c q3"><span class="mob">arquivos sim, vínculo não</span><h4>Só arquivos</h4>
+  <p class="idea" data-i><b>Sem vínculo:</b> heurística (mesma série e número, ou mesmo destinatário e valor numa janela curta) marcada como "provável reenvio", nunca como certeza.</p></div>
+ <div class="c q4"><span class="mob">arquivos não, vínculo não</span><h4>Nem um nem outro</h4>
+  <p class="idea" data-i><b>Sem arquivos e sem vínculo:</b> painel de situação e busca; ainda tem valor, mas a segunda via cai pela metade.</p>
+  <p class="none">A heurística de "provável reenvio" também vale aqui.</p></div>
+ <div class="center" data-i><span class="lbl">Vence nos quatro cenários</span><br>Busca, detalhe com eventos, filtro por situação e controle de acesso. Arquivos e reenvio entram conforme a API.</div>
+</div>
+<div class="card side" data-i style="max-width:900px;margin-left:auto;margin-right:auto"><span class="lbl">Variação nos arquivos: só XML, sem DANFE</span><p style="margin:4px 0 0">Gerar o DANFE no painel a partir do XML fica fora da V1, mas é a ponte natural.</p></div>
+</section>
+
+<!-- 09 -->
+<section class="sec" id="s9">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 09/14</span><div class="tt"><h2>Empathy Map</h2><p class="sub">Diz, pensa, faz, sente, e o que ouve. A pessoa no centro é quem atende a segunda via.</p></div></div>
+<div style="position:relative">
+ <div class="emp">
+  <div class="q"><h4>Diz</h4><p class="idea" data-i>"O cliente quer a nota da semana passada."</p><span class="tk">Produto: a busca atravessa todos os CNPJs do usuário de uma vez.</span></div>
+  <div class="q"><h4>Pensa</h4><p class="idea" style="border:0;padding-left:14px">"Qual empresa emitiu?"</p></div>
+  <div class="q"><h4>Faz</h4><p class="idea" data-i>Hoje abre emissor ou portal da SEFAZ por CNPJ, um por um. O valor central é uma tela só.</p><p class="idea" data-i>Consulta pelo celular fora do escritório: busca e detalhe responsivos; a matriz pode ficar só no desktop.</p></div>
+  <div class="q"><h4>Sente</h4><p class="idea" data-i>Ansiedade no fim do dia com rejeição pendente: indicador "dia limpo" quando não há rejeição em aberto.</p></div>
+ </div>
+ <div class="core">quem<br>atende</div>
+</div>
+<div class="card ou" style="margin-top:12px"><span class="lbl">Ouve</span><p class="idea" data-i style="border:0">Do cliente: "não recebi o XML". O detalhe mostra o e-mail do destinatário se a API trouxer, para confirmar o envio (condicional).</p></div>
+</section>
+
+<!-- 10 -->
+<section class="sec" id="s10">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 10/14</span><div class="tt"><h2>Six Thinking Hats</h2><p class="sub">Fatos, sentimentos, benefícios, riscos, ideias, processo. Seis chapéus, seis ângulos sobre o mesmo painel.</p></div></div>
+<div class="grid w2">
+ <div class="hat hw"><h3>Branco: fatos</h3><p class="idea" data-i>Em novembro, na simulação, 17 de 175 notas foram rejeitadas (quase 10%); se a realidade for parecida, rejeição é rotina e a fila de atenção é o coração.</p>
+  <div class="rate" role="img" aria-label="17 de 175 notas rejeitadas"><i></i></div><span class="lbl">17 de 175 notas</span></div>
+ <div class="hat hr"><h3>Vermelho: sentimentos</h3><p class="idea" data-i>Confiança no número é tudo; se uma vez o total estiver errado o fiscal volta para o emissor.</p></div>
+ <div class="hat hy"><h3>Amarelo: benefícios</h3><p class="idea" data-i>Tirar do fiscal o pedido de segunda via; atendimento resolve sozinho.</p></div>
+ <div class="hat hb"><h3>Preto: riscos</h3><p class="idea" data-i>Escopo crescer para "gestão fiscal" e virar ERP; V1 é consulta e acompanhamento.</p><p class="idea" data-i>Depender de API ainda não compartilhada; mitigar com adaptador e lista de perguntas ao Grupo Skill já na próxima reunião.</p></div>
+ <div class="hat hg"><h3>Verde: ideias</h3><p class="idea" style="border:0">Sem linha própria neste log. As ideias vivem nas outras técnicas.</p></div>
+ <div class="hat hu"><h3>Azul: processo</h3><p class="idea" data-i>Piloto com um fiscal e uma pessoa de atendimento por duas semanas antes de abrir para todos.</p><p class="idea" data-i><b>Métrica de sucesso V1:</b> tempo para atender uma segunda via e quantidade de rejeições em aberto no fim do dia.</p></div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" id="s11">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 11/14</span><div class="tt"><h2>Time Horizon Ladder</h2><p class="sub">O que fica para depois da V1. A escada sobe da esquerda para a direita; o degrau mais baixo é o que vai ao ar primeiro.</p></div></div>
+<div class="ladder">
+ <div class="step"><span class="lbl">degrau 1</span><h3>V1</h3><p style="font-size:14px;margin:6px 0 0">Consulta e acompanhamento da NF-e de saída. O conteúdo da V1 está na <a href="#sintese">síntese</a>.</p></div>
+ <div class="step"><span class="lbl">degrau 2</span><h3>V2</h3>
+  <p class="idea" data-i>NF-e de entrada e manifestação do destinatário.</p>
+  <p class="idea" data-i>Alertas por e-mail ou WhatsApp quando uma rejeição fica em aberto mais de X horas.</p>
+  <p class="idea" data-i>Export CSV ou Excel do período filtrado.</p>
+  <p class="idea" data-i>Log de quem baixou qual XML (trilha de auditoria para LGPD).</p></div>
+ <div class="step"><span class="lbl">degrau 3</span><h3>V3</h3>
+  <p class="idea" data-i>CT-e, NFC-e e NFS-e no mesmo painel.</p>
+  <p class="idea" data-i>Indicadores de taxa de rejeição por empresa e top motivos de rejeição.</p>
+  <p class="idea" data-i>Download em lote do XML do mês em zip para o contador.</p></div>
+ <div class="step"><span class="lbl">no horizonte</span><h3>Longe</h3>
+  <p class="idea" data-i>Assistente que explica a rejeição e sugere a correção a partir do código e do XML.</p>
+  <p class="idea" data-i>Portal para o cliente final baixar a própria segunda via, tirando o pedido do atendimento.</p></div>
+</div>
+<div class="wall"><span class="stamp s-bad big">Fora de vez</span><p class="idea" data-i>Corrigir ou reenviar nota a partir do painel; muda a natureza do produto para emissor.</p></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" id="s12">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 12/14</span><div class="tt"><h2>Cursed Genie</h2><p class="sub">Desejos atendidos da pior forma. Cada linha segue o caminho desejo, maldição, correção.</p></div></div>
+<div class="gn" data-i><div class="b w"><span class="lbl">Desejo</span>"Ver todas as notas do grupo"</div><div class="ar">&rarr;</div><div class="b m"><span class="lbl">Maldição</span>O gênio mostra tudo para todo mundo.</div><div class="ar">&rarr;</div><div class="b fx"><span class="lbl">Correção</span>Escopo por usuário desde o primeiro dia, papel admin e papel leitor.</div></div>
+<div class="gn" data-i><div class="b w"><span class="lbl">Desejo</span>"Nunca perder uma rejeição"</div><div class="ar">&rarr;</div><div class="b m"><span class="lbl">Maldição</span>O gênio dispara um alerta por rejeição para todos.</div><div class="ar">&rarr;</div><div class="b fx"><span class="lbl">Correção</span>Só vira alerta a rejeição sem reenvio autorizado depois de um tempo.</div></div>
+<div class="gn" data-i><div class="b w"><span class="lbl">Desejo</span>"Achar qualquer nota na hora"</div><div class="ar">&rarr;</div><div class="b m"><span class="lbl">Maldição</span>O gênio copia tudo para um banco local com dados pessoais.</div><div class="ar">&rarr;</div><div class="b fx"><span class="lbl">Correção</span>Consultar a API com cache curto e sem cópia permanente na V1.</div></div>
+<div class="gn" data-i><div class="b w"><span class="lbl">Desejo</span>"Segunda via sem esforço"</div><div class="ar">&rarr;</div><div class="b m"><span class="lbl">Maldição</span>O gênio manda o XML para qualquer e-mail digitado.</div><div class="ar">&rarr;</div><div class="b fx"><span class="lbl">Correção</span>Download só para usuário autenticado; envio por e-mail fica fora da V1.</div></div>
+<div class="gn" data-i><div class="b w"><span class="lbl">Desejo</span>"Painel sempre atualizado"</div><div class="ar">&rarr;</div><div class="b m"><span class="lbl">Maldição</span>O gênio consulta a API a cada segundo e derruba o serviço do grupo.</div><div class="ar">&rarr;</div><div class="b fx"><span class="lbl">Correção</span>Atualização sob demanda com horário da última consulta.</div></div>
+<div class="gn" data-i><div class="b w"><span class="lbl">Desejo</span>"Todo mundo usa"</div><div class="ar">&rarr;</div><div class="b m"><span class="lbl">Maldição</span>O gênio dá acesso a 200 pessoas sem saber quem é quem.</div><div class="ar">&rarr;</div><div class="b fx"><span class="lbl">Correção</span>Convite com CNPJs escolhidos e desativação de usuário.</div></div>
+</section>
+
+<!-- 13 -->
+<section class="sec" id="s13">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 13/14</span><div class="tt"><h2>Wildcards</h2><p class="sub">Provocação e Analogical Thinking. Quatro cartas de provocação, duas de analogia.</p></div></div>
+<div class="grid w2">
+ <div class="wc pro"><span class="lbl">Provocação</span><p class="idea" data-i><b>"O painel não tem tela inicial, só busca":</b> funciona para atendimento; vira o modo "busca primeiro" para quem não é fiscal (tela inicial por papel).</p></div>
+ <div class="wc pro"><span class="lbl">Provocação</span><p class="idea" data-i><b>"O painel só existe às 18h":</b> revisão do dia como ritual; um botão "fechar o dia" que mostra o que ficou pendente.</p></div>
+ <div class="wc pro"><span class="lbl">Provocação</span><p class="idea" data-i><b>"O cliente final é o usuário":</b> a busca por destinatário pensa em como o cliente fala da nota (nome fantasia, CNPJ, valor aproximado, data).</p></div>
+ <div class="wc pro"><span class="lbl">Provocação</span><p class="idea" data-i><b>"Não existe filtro de período":</b> a fila de atenção não depende de período; pendência antiga continua lá até resolver.</p></div>
+ <div class="wc ana"><span class="lbl">Analogia: prontuário médico</span><p class="idea" data-i>O detalhe da nota é a ficha, eventos são a evolução, e a cadeia de reenvio é o histórico do paciente.</p></div>
+ <div class="wc ana"><span class="lbl">Analogia: caixa de entrada zerada</span><p class="idea" data-i>A meta diária é zerar a fila "precisa de atenção".</p></div>
+</div>
+</section>
+
+<!-- 14 -->
+<section class="sec" id="s14">
+<hr class="sep">
+<div class="sh" style="margin-top:34px"><span class="no">TÉCNICA 14/14</span><div class="tt"><h2>Worst Possible Idea</h2><p class="sub">Detalhes de multiempresa e de tela. À esquerda a pior tela possível, à direita a versão que a corrige.</p></div></div>
+<div class="wst" data-i><div class="p"><span class="lbl">Pior ideia</span><div class="t">Razão social completa de 80 caracteres em cada linha</div></div><div class="g"><span class="lbl">Inverso</span><p class="idea">Apelido curto da empresa definido pelo admin, razão social só no detalhe.</p></div></div>
+<div class="wst" data-i><div class="p"><span class="lbl">Pior ideia</span><div class="t">Filiais tratadas como empresas soltas</div></div><div class="g"><span class="lbl">Inverso</span><p class="idea">Agrupar CNPJs pela raiz para o grupo ver matriz e filiais juntas.</p></div></div>
+<div class="wst" data-i><div class="p"><span class="lbl">Pior ideia</span><div class="t">Tela vazia quando não há rejeição</div></div><div class="g"><span class="lbl">Inverso</span><p class="idea">Estado vazio que comemora ("nenhuma rejeição em aberto hoje").</p></div></div>
+<div class="wst" data-i><div class="p"><span class="lbl">Pior ideia</span><div class="t">Fila de atenção em ordem alfabética</div></div><div class="g"><span class="lbl">Inverso</span><p class="idea">Ordenar pela idade da pendência, a mais antiga primeiro.</p></div></div>
+<div class="wst" data-i><div class="p"><span class="lbl">Pior ideia</span><div class="t">Esconder série e UF</div></div><div class="g"><span class="lbl">Inverso</span><p class="idea">Série, número, UF e empresa emitente visíveis na linha para não confundir notas de numeração igual entre empresas.</p></div></div>
+<div class="wst" data-i><div class="p"><span class="lbl">Pior ideia</span><div class="t">Sessão que expira no meio do atendimento e perde a busca</div></div><div class="g"><span class="lbl">Inverso</span><p class="idea">Filtro e busca guardados na URL, voltam depois do login.</p></div></div>
+</section>
+
+</main>
+
+<!-- SINTESE -->
+<div class="synth" id="sintese">
+<div class="wrap">
+ <span class="lbl" style="display:block;margin-top:34px">SÍNTESE · AUTORIZAÇÃO DE USO DA V1</span>
+ <h2>O que a V1 é, e o que ela não é</h2>
+ <p class="lead">Quatorze técnicas convergiram em quatro direções. Três são o que o usuário vê, uma sustenta as outras e não se negocia.</p>
+
+ <div class="sy-h">As 4 direções da V1</div>
+ <div class="dirs">
+  <article class="dir" data-s><div class="nm">1</div><span class="door">Porta do fiscal: começa pela pendência</span><h3>Precisa de atenção</h3>
+   <p>Tela inicial que lista rejeições sem reenvio autorizado e notas presas em processamento, por empresa, ordenadas pela idade e independentes do período. É o que diferencia o painel de abrir o emissor CNPJ por CNPJ.</p>
+   <div class="chips"><span class="chip">núcleo V1</span><span class="chip">por empresa</span><span class="chip">idade da pendência</span></div></article>
+  <article class="dir" data-s><div class="nm">2</div><span class="door">Porta do atendimento: começa pela busca</span><h3>Busca única e detalhe</h3>
+   <p>Busca que atravessa todos os CNPJs do usuário (número, chave normalizada, documento ou nome do destinatário) levando ao detalhe com linha do tempo de eventos, cadeia de reenvio nas duas pontas e download de XML e DANFE com estado explícito por arquivo. Resolve segunda via e "foi cancelada?".</p>
+   <div class="chips"><span class="chip">núcleo V1</span><span class="chip">linha do tempo</span><span class="chip">XML e DANFE</span></div></article>
+  <article class="dir" data-s><div class="nm">3</div><span class="door">Visão do gestor</span><h3>Resumo por situação</h3>
+   <p>Consolidado ou por empresa, com período padrão "hoje" e atalhos; cada total é clicável e abre a lista com o mesmo filtro, guardado na URL. Rejeitadas divididas em "em aberto" e "resolvidas". Sem gráficos.</p>
+   <div class="chips"><span class="chip">núcleo V1</span><span class="chip">total clicável</span><span class="chip">sem gráficos</span></div></article>
+ </div>
+ <div class="slab" data-s><div class="nm">4</div><div><h3>Fundação inegociável: acesso por CNPJ no servidor</h3>
+  <p>Acesso por CNPJ aplicado no servidor (tabela usuário x empresa no Supabase, API chamada só pelo backend), entrada por convite sem autocadastro, papéis admin e leitor, e um adaptador que troca a API simulada pela real sem mexer nas telas.</p></div>
+  <div class="inneg"><span class="stamp">Usuário x empresa no Supabase</span><span class="stamp">Só por convite</span><span class="stamp">Admin e leitor</span><span class="stamp">Adaptador simulada, real</span></div></div>
+
+ <div class="sy-h">As conexões</div>
+ <div class="hub" data-s>
+  <div class="col2"><div class="spoke">Ocorrências</div><div class="spoke">Totais confiáveis</div><div class="spoke">Fila de atenção</div></div>
+  <div class="core"><span class="stamp">Rejeição resolvida por reenvio</span><p>O estado derivado é a peça que une ocorrências, totais confiáveis e a fila de atenção. Sem ele o fiscal vê falso alarme e perde confiança.</p><span class="dep">Depende de a API real expor o vínculo, ou de heurística marcada como "provável".</span></div>
+  <div class="col2"><div class="spoke" style="border-color:#ffd48a;color:#ffd48a">API expõe o vínculo</div><div class="spoke" style="border-style:dashed;color:#ffd48a;border-color:#ffd48a">ou heurística: provável reenvio</div></div>
+ </div>
+ <div class="doors" style="margin-top:22px" data-s>
+  <div class="dr"><h4>O fiscal começa pela pendência</h4><p>Tela inicial por papel e fila zerada.</p></div>
+  <div class="mid">+</div>
+  <div class="dr"><h4>O atendimento começa pela busca</h4><p>Busca como porta de entrada principal.</p></div>
+ </div>
+ <div class="onev">"Tela inicial por papel", "busca como porta de entrada" e "fila zerada" são a mesma ideia. Uma V1 com duas portas de entrada atende os quatro casos do Leandro.</div>
+
+ <div class="sy-h">Fora da V1</div>
+ <div class="out" data-s>
+  <span>NF-e de entrada e manifestação</span><span>CT-e, NFC-e e NFS-e</span><span>Alertas por e-mail ou WhatsApp</span><span>Export CSV</span><span>Download em lote</span><span>Indicadores e gráficos de rejeição</span><span>Log de auditoria de download</span><span>Marcar rejeição como tratada</span><span>Dica de correção por código</span><span>DANFE gerado a partir do XML</span><span>Portal do cliente final</span><span class="fiscal">Qualquer ação fiscal: emitir, corrigir, reenviar, cancelar</span>
+ </div>
+
+ <div class="sy-h">Depende do contrato real da API</div>
+ <div class="dep8" data-s>
+  <div><b>PERGUNTA 1</b>A API devolve XML e DANFE?</div>
+  <div><b>PERGUNTA 2</b>Devolve o vínculo de reenvio?</div>
+  <div><b>PERGUNTA 3</b>Devolve código e motivo de rejeição?</div>
+  <div><b>PERGUNTA 4</b>Como autentica: token do grupo ou por empresa?</div>
+  <div><b>PERGUNTA 5</b>Quais filtros de destinatário existem?</div>
+  <div><b>PERGUNTA 6</b>Volume diário e latência.</div>
+  <div><b>PERGUNTA 7</b>Janela de consulta.</div>
+  <div><b>PERGUNTA 8</b>Fuso da data de emissão.</div>
+ </div>
+ <p class="note">São as perguntas para o Grupo Skill antes do PRD. As respostas decidem em qual célula do Scenario Cross a V1 aterrissa.</p>
+
+ <div class="decision" data-s><span class="stamp">Decisão</span><span class="lbl">Abordagem V1</span><p>Consultar a API ao vivo com cache curto, sem cópia permanente das notas, até que volume ou latência provem o contrário.</p></div>
+</div>
+</div>
+
+<footer><div class="wrap">Brainstorm do painel de NF-e de saída · sessão autônoma de 2026-12-02 · fonte única: o log da sessão. Chave de acesso do topo é ilustrativa.</div></footer>
+
+<script>
+(function(){
+  var k=document.getElementById('key'),c=document.getElementById('copied'),v=document.getElementById('keyv');
+  k.addEventListener('click',function(){
+    var t=v.textContent.replace(/\s+/g,'');
+    var done=function(){c.classList.add('show');setTimeout(function(){c.classList.remove('show')},1400)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,done)}else{done()}
+  });
+  var th=document.getElementById('thirty');
+  if(th){var p=[1,1,1,2,1,1,1,1,3,1,1,1,2,1,1,1,1,1,4,1,1,1,1,2,1,1,1,1,1,3];
+    p.forEach(function(n,i){var e=document.createElement('i');e.style.height=(8+n*7)+'px';if(n>=3)e.className='h';th.appendChild(e)})}
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var ids=Object.keys(map).map(function(i){return document.getElementById(i)}).filter(Boolean);
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];a.classList.add('on');
+        if(a.scrollIntoView){var n=document.getElementById('nav');n.scrollTo({left:a.offsetLeft-40,behavior:'smooth'})}}
+    })},{rootMargin:'-30% 0px -60% 0px'});
+    ids.forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>
