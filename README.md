@@ -6,7 +6,7 @@ Repositório base do projeto da prática com BMad do Grupo Skill com a Delta Aca
 
 | Encontro | Fase do BMad | Situação |
 |---|---|---|
-| 1 | Análise: brainstorm e brief | Rodada. O brief espera a aprovação do PO no gate 1 |
+| 1 | Análise: brainstorm e brief | Rodada. O brief espera a aprovação do PO |
 | 2 | Planejamento: PRD | Próximo passo |
 | 3 | Solução: protótipo, arquitetura e histórias | A fazer |
 | 4 | Implementação: código, testes e deploy | A fazer |

@@ -9,7 +9,7 @@ const FASES = [
   {
     encontro: "1",
     fase: "Análise: brainstorm e brief",
-    situacao: "Rodada. O brief espera a aprovação do PO no gate 1",
+    situacao: "Rodada. O brief espera a aprovação do PO",
   },
   { encontro: "2", fase: "Planejamento: PRD", situacao: "Próximo passo" },
   {

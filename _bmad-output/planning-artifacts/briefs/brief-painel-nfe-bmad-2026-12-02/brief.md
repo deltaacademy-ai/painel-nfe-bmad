@@ -3,7 +3,6 @@ title: "Product Brief: Painel de acompanhamento e consulta de NF-e emitida"
 status: draft
 created: 2026-12-02
 updated: 2026-12-02
-gate: 1
 aprovador: PO do Grupo Skill
 fontes:
   - docs/contexto/caso-painel-nfe.md
@@ -13,7 +12,7 @@ fontes:
 
 # Product Brief: Painel de acompanhamento e consulta de NF-e emitida
 
-> **Rascunho para o gate 1.** Pedimos ao PO do Grupo Skill: confirmar o escopo da V1 e responder às perguntas do fim. Texto sem rótulo vem do caso enviado por Leandro, do Grupo Skill, em 24/11/2026. Tudo que não está nesse texto leva **[SUPOSIÇÃO]**, inclusive números da API simulada. O detalhe para o PRD está em `addendum.md`.
+> **Rascunho para aprovação.** Pedimos ao PO do Grupo Skill: confirmar o escopo da V1 e responder às perguntas do fim. Texto sem rótulo vem do caso enviado por Leandro, do Grupo Skill, em 24/11/2026. Tudo que não está nesse texto leva **[SUPOSIÇÃO]**, inclusive números da API simulada. O detalhe para o PRD está em `addendum.md`.
 
 ## Resumo executivo
 

@@ -11,7 +11,7 @@ Detalhe que não cabe no brief, guardado para o PRD e a arquitetura. **Tudo aqui
 
 ## 1. Direções da V1 com critério de aceite
 
-Detalhe para o PRD, não para aprovação no gate 1.
+Detalhe para o PRD, fora da aprovação do brief.
 
 ### D1. Fila "precisa de atenção"
 - Lista rejeições sem reenvio autorizado e notas presas em "em processamento", por empresa.
