@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# BMad: respostas pessoais do instalador (nome, idioma)
+_bmad/config.user.toml
