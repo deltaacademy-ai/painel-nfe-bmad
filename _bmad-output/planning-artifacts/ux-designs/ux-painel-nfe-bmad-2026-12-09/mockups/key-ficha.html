@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ficha da nota, tela-chave</title>
+<style>
+/* Telas-chave: Ficha de uma nota, memlog 26 e 29 (arquivos 'não se aplica' derivados da situação, 'sem reenvio autorizado conhecido', só consulta) (UJ-1, UJ-2 borda denegada, FR-14 a FR-18, FR-24).
+   EXPERIENCE.md: Information Architecture (Ficha da nota), Voice and Tone (Rejeitada em aberto, na ficha), Component Patterns (Selo de situação,
+   Chave com copiar, Linha do tempo, Botão de arquivo), State Patterns (Arquivo indisponível ou não se aplica), Só consulta, Accessibility Floor
+   (linha do tempo em ol, aria-disabled no arquivo, motivo em texto), Responsive & Platform (celular: chave em duas linhas, copiar em linha própria).
+   DESIGN.md: Colors (situação), Typography (page-title, chave), Components (ficha-cabecalho, linha-do-tempo, botao-arquivo-desabilitado, situacao-badge). */
+:root{
+  --bg:#FFFFFF;--fg:#0A0A0A;--muted:#F5F5F5;--muted-fg:#737373;--border:#E5E5E5;--primary:#171717;--primary-fg:#FAFAFA;--ring:#0A0A0A;
+  --aut-bg:#DCFCE7;--aut-fg:#14532D;--aut-bd:#15803D;
+  --ra-bg:#FEE2E2;--ra-fg:#7F1D1D;--ra-bd:#B91C1C;
+  --rr-bg:#FFFFFF;--rr-fg:#7F1D1D;--rr-bd:#B91C1C;
+  --can-bg:#E5E7EB;--can-fg:#1F2937;--can-bd:#4B5563;
+  --den-bg:#EDE9FE;--den-fg:#4C1D95;--den-bd:#6D28D9;
+  --pro-bg:#FEF3C7;--pro-fg:#78350F;--pro-bd:#B45309;
+  --prv-bg:#FFFFFF;--prv-fg:#404040;--prv-bd:#737373;
+  --sans:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.dark{
+  --bg:#0A0A0A;--fg:#FAFAFA;--muted:#262626;--muted-fg:#A3A3A3;--border:#262626;--primary:#FAFAFA;--primary-fg:#171717;--ring:#D4D4D4;
+  --aut-bg:#14532D;--aut-fg:#DCFCE7;--aut-bd:#4ADE80;
+  --ra-bg:#7F1D1D;--ra-fg:#FEE2E2;--ra-bd:#F87171;
+  --rr-bg:#0A0A0A;--rr-fg:#FECACA;--rr-bd:#F87171;
+  --can-bg:#374151;--can-fg:#F3F4F6;--can-bd:#9CA3AF;
+  --den-bg:#4C1D95;--den-fg:#EDE9FE;--den-bd:#A78BFA;
+  --pro-bg:#78350F;--pro-fg:#FEF3C7;--pro-bd:#FBBF24;
+  --prv-bg:#0A0A0A;--prv-fg:#D4D4D4;--prv-bd:#A3A3A3;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#FAFAFA;color:var(--fg);font:400 14px/20px var(--sans)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tab{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+
+/* apresentação do mock (fora da interface) */
+.pagina{max-width:1440px;margin:0 auto;padding:24px 16px 48px}
+.pagina>h1{font:600 20px/28px var(--sans);margin-bottom:4px}
+.legenda{color:#525252;margin-bottom:16px;max-width:90ch}
+.secao{margin:32px 0 12px;font:600 16px/24px var(--sans)}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+@media (max-width:1100px){.duas{grid-template-columns:minmax(0,1fr)}}
+.rot{font:500 12px/16px var(--sans);color:#525252;margin-bottom:8px;text-transform:none}
+
+/* selo de situação */
+.sel{display:inline-flex;align-items:center;gap:4px;border:1px solid;border-radius:6px;padding:2px 8px;font:500 12px/16px var(--sans);white-space:nowrap}
+.sel svg.i{width:14px;height:14px}
+.sel.lg{font-size:14px;line-height:20px;padding:4px 10px}
+.s-aut{background:var(--aut-bg);color:var(--aut-fg);border-color:var(--aut-bd)}
+.s-ra{background:var(--ra-bg);color:var(--ra-fg);border-color:var(--ra-bd)}
+.s-rr{background:var(--rr-bg);color:var(--rr-fg);border-color:var(--rr-bd)}
+.s-can{background:var(--can-bg);color:var(--can-fg);border-color:var(--can-bd)}
+.s-den{background:var(--den-bg);color:var(--den-fg);border-color:var(--den-bd)}
+.s-pro{background:var(--pro-bg);color:var(--pro-fg);border-color:var(--pro-bd)}
+.s-prv{background:var(--prv-bg);color:var(--prv-fg);border-color:var(--prv-bd);border-style:dashed;font-style:italic}
+
+/* botões e campos (shadcn new-york, neutral) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--fg);font:500 14px/20px var(--sans);text-decoration:none;cursor:pointer}
+.btn.alvo{min-height:44px}
+.btn[aria-disabled="true"]{background:var(--muted);color:var(--muted-fg);cursor:not-allowed}
+.campo{position:relative;display:flex;align-items:center}
+.campo svg.i{position:absolute;left:12px;color:var(--muted-fg)}
+.campo input{width:100%;height:36px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--fg);padding:0 36px 0 36px;font:400 14px/20px var(--sans)}
+.campo input::placeholder{color:var(--muted-fg)}
+.campo kbd{position:absolute;right:8px;border:1px solid var(--border);border-radius:4px;padding:0 6px;font:500 12px/18px var(--mono);color:var(--muted-fg)}
+
+/* moldura de navegador */
+.browser{border:1px solid #D4D4D4;border-radius:12px;overflow:hidden;background:var(--bg)}
+.chrome{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;background:#F5F5F5;border-bottom:1px solid #D4D4D4}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#D4D4D4;display:block}
+.chrome .dots{display:flex;gap:6px}
+.chrome .url{flex:1;max-width:420px;height:24px;border-radius:6px;background:#FFFFFF;border:1px solid #E5E5E5;padding:0 10px;font:400 12px/22px var(--mono);color:#525252;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);background:var(--bg);color:var(--fg)}
+.lateral{border-right:1px solid var(--border);padding:16px 12px}
+.lateral .marca{font:600 14px/20px var(--sans);padding:6px 12px 16px}
+.lateral a{display:block;padding:8px 12px;border-radius:6px;text-decoration:none;color:var(--fg)}
+.lateral a[aria-current="page"]{background:var(--muted);font-weight:600}
+.topo{display:flex;align-items:center;gap:16px;height:56px;padding:0 24px;border-bottom:1px solid var(--border)}
+.topo .campo{flex:1;max-width:520px}
+.topo .conta{margin-left:auto}
+.conteudo{padding:24px;max-width:1152px}
+.conteudo>h1{font:600 24px/32px var(--sans)}
+
+/* fila */
+.faixa{display:flex;align-items:center;gap:12px;margin:8px 0 24px;color:var(--muted-fg)}
+.faixa .btn{min-height:32px;padding:0 10px}
+.grupo{margin-bottom:24px}
+.grupo>h2,.bloco>h2{font:600 18px/28px var(--sans);display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.grupo>h2 .n,.bloco>h2 .n{font:400 14px/20px var(--sans);color:var(--muted-fg)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font:500 12px/16px var(--sans);color:var(--muted-fg);padding:6px 12px;border-bottom:1px solid var(--border)}
+td{min-height:44px;height:44px;padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+td.idade,th.idade{text-align:right;white-space:nowrap}
+td.seta{width:40px;color:var(--muted-fg)}
+td a.num{font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.cod{font-variant-numeric:tabular-nums;font-weight:500;margin-right:6px}
+.bloco{margin:32px 0 24px;padding-top:8px}
+.rodape{margin-top:24px;padding-top:12px;border-top:1px solid var(--border);color:var(--muted-fg)}
+.limpo{font:600 18px/28px var(--sans);padding:32px 0 8px}
+
+/* celular */
+.phone{width:380px;max-width:100%;border:10px solid #171717;border-radius:44px;overflow:hidden;background:var(--bg);color:var(--fg);margin:0 auto}
+.phone .notch{height:22px;background:var(--bg);display:flex;justify-content:center;align-items:center}
+.phone .notch i{display:block;width:72px;height:6px;border-radius:3px;background:#D4D4D4}
+.cab{padding:8px 16px 12px;border-bottom:1px solid var(--border);display:grid;gap:8px}
+.cab .linha{display:flex;align-items:center;gap:8px}
+.cab .btn.ico{width:44px;padding:0}
+.cab .marca{font:600 14px/20px var(--sans)}
+.cab .campo input{height:44px}
+.tela{padding:16px}
+.tela>h1{font:600 24px/32px var(--sans)}
+.cards{display:grid;gap:8px}
+.card{position:relative;border:1px solid var(--border);border-radius:8px;padding:12px;min-height:64px;display:grid;gap:6px;background:var(--bg)}
+.card .l1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-weight:600}
+.card .l2{display:flex;gap:8px;align-items:baseline}
+.card .l2 .uf{color:var(--muted-fg)}
+.card .l4{text-align:right;font-variant-numeric:tabular-nums}
+.card a.num{font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.card a.num::after{content:"";position:absolute;inset:0}
+.phone .grupo>h2,.phone .bloco>h2{font-size:16px;line-height:24px;flex-wrap:wrap;gap:4px 12px}
+.phone .limpo{padding-top:24px}
+.mini{font:400 12px/16px var(--sans);color:var(--muted-fg)}
+
+/* ficha */
+.fcab{display:grid;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.fcab h1{font:600 24px/32px var(--sans)}
+.fcab .cnpj{color:var(--muted-fg);font-variant-numeric:tabular-nums}
+.fcab dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px}
+.fcab dt{font:500 12px/16px var(--sans);color:var(--muted-fg);margin-bottom:2px}
+.fcab dd{font-variant-numeric:tabular-nums}
+.fcab dl>div.larga{grid-column:1/-1}
+.chave{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chave code{font:400 13px/20px var(--mono);letter-spacing:.02em}
+.chave code span{display:block}
+.aviso{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:20px;background:var(--bg)}
+.aviso svg.i{margin-top:2px}
+.bloco-f{margin-top:28px}
+.bloco-f>h2{font:600 18px/28px var(--sans);margin-bottom:12px}
+.tl{position:relative}
+.tl li{position:relative;padding:0 0 20px 28px}
+.tl li::before{content:"";position:absolute;left:4px;top:8px;bottom:-4px;width:2px;background:var(--border)}
+.tl li:last-child{padding-bottom:0}
+.tl li:last-child::before{display:none}
+.tl .dot{position:absolute;left:0;top:5px;width:10px;height:10px;border-radius:50%;background:var(--fg)}
+.tl li.fim .dot{background:var(--bg);border:2px solid var(--ra-bd)}
+.tl li.fim.den .dot{border-color:var(--den-bd)}
+.tl .ev{font-weight:500}
+.tl time{color:var(--muted-fg);margin-left:8px;font-variant-numeric:tabular-nums}
+.tl .det{margin-top:4px}
+.tl .det b{font-weight:500}
+.arq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.arq .btn{width:100%;min-height:44px}
+.arq .est{font:500 12px/16px var(--sans);margin-top:6px}
+.arq .motivo{margin-top:2px}
+.phone .fcab dl{grid-template-columns:minmax(0,1fr)}
+.phone .fcab h1{font-size:20px;line-height:28px}
+.phone .arq{grid-template-columns:minmax(0,1fr)}
+.tira{display:flex;flex-wrap:wrap;gap:12px;padding:16px;border-radius:12px;background:var(--bg);color:var(--fg);border:1px solid #404040}
+.phone .chave code{flex-basis:100%}
+table.t5{table-layout:fixed}
+table.t5 th:nth-child(1){width:140px}
+table.t5 th:nth-child(2){width:64px}
+table.t5 th:nth-child(5){width:96px}
+table.t5 th:nth-child(6){width:40px}
+.lateral{display:flex;flex-direction:column}
+.consulta{margin-top:auto;padding:16px 12px 0;font:400 12px/16px var(--sans);color:var(--muted-fg)}
+.consulta.m{margin-top:24px;padding:12px 0 0;border-top:1px solid var(--border)}
+.total{font:600 14px/20px var(--sans);margin-top:4px}
+.etq{display:inline-block;border:1px dashed var(--prv-bd);color:var(--prv-fg);background:var(--prv-bg);border-radius:4px;padding:0 6px;font:italic 500 12px/16px var(--sans);white-space:nowrap}
+.l1a{display:flex;gap:8px;align-items:baseline}
+.card .l1a .uf{color:var(--muted-fg);font-weight:400}
+.tira{display:flex;flex-wrap:wrap;gap:24px}
+.tira .fl{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.tira .mini{color:var(--muted-fg)}
+table.ta{table-layout:fixed}
+table.ta th:nth-child(3){width:80px}
+table.ta th:nth-child(5){width:40px}
+.arq+.motivo{margin-top:12px}
+table.t5 th:nth-child(3){width:170px}
+
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+<symbol id="circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="check-check" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol>
+<symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="shield-x" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m14.5 9.5-5 5"/><path d="m9.5 9.5 5 5"/></symbol>
+<symbol id="loader" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></symbol>
+<symbol id="circle-dashed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="3.1 3.1"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+<symbol id="chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></symbol>
+</svg>
+<div class="pagina">
+<h1>Ficha de uma nota</h1>
+<p class="legenda">Estado canônico em desktop: nota rejeitada em aberto, com código e motivo literais da SEFAZ e o aviso de que a correção e o reenvio são feitos no emissor.</p>
+<p class="rot">Desktop, tema claro</p>
+<div style="max-width:1100px"><div class="browser"><div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">/nota/28261211222333000181550010000482131739051242</div></div><div class="app"><nav class="lateral" aria-label="Menu principal"><div class="marca">Painel de NF-e</div>
+<a href="#">Fila</a><a href="#">Resumo</a><a href="#">Acessos</a><p class="consulta">Painel de consulta. Emitir, corrigir e cancelar são feitos no emissor.</p></nav><div><header class="topo"><div class="campo" role="search"><label class="sr" for="b4">Buscar nota</label><svg class="i" aria-hidden="true"><use href="#search"/></svg><input id="b4" type="search" placeholder="Número, chave, nome, CNPJ ou CPF"><kbd>/</kbd></div><button class="btn conta" type="button">Conta</button></header><main id="principal" class="conteudo">
+<header class="fcab"><div><h1>Empresa Exemplo Alfa Ltda</h1><p class="cnpj">11.222.333/0001-81</p></div><div><span class="sel s-ra lg"><svg class="i" aria-hidden="true"><use href="#circle-alert"/></svg>rejeitada em aberto</span></div>
+<dl><div><dt>Série / número</dt><dd>1 / 48213</dd></div><div><dt>Data de emissão</dt><dd><time datetime="2026-12-09T14:40:00-03:00">09/12/2026 14:40</time></dd></div><div><dt>Valor</dt><dd>R$ 12.480,00</dd></div>
+<div class="larga"><dt>Destinatário</dt><dd>Comercial Exemplo Sul Ltda, 55.666.777/0001-81</dd></div>
+<div class="larga"><dt>Chave</dt><dd class="chave"><code aria-label="Chave de acesso, 44 dígitos">2826 1211 2223 3300 0181 5500 1000 0482 1317 3905 1242</code><button class="btn" type="button"><svg class="i" aria-hidden="true"><use href="#copy"/></svg>copiar chave</button></dd></div></dl></header>
+<div class="aviso"><svg class="i" aria-hidden="true"><use href="#info"/></svg><p>A correção e o reenvio são feitos no emissor.</p></div>
+<section class="bloco-f" aria-labelledby="tl1"><h2 id="tl1">Linha do tempo</h2><ol class="tl"><li><span class="dot"></span><div class="ev">Envio<time datetime="2026-12-09T14:40:00-03:00">09/12/2026 14:40</time></div><div class="det">Lote enviado à SEFAZ</div></li>
+<li class="fim"><span class="dot"></span><div class="ev">Rejeição<time datetime="2026-12-09T14:42:00-03:00">09/12/2026 14:42</time></div><div class="det"><b>Código</b> <span class="tab">225</span><br><b>Motivo</b> Falha no schema XML</div></li></ol></section>
+<section class="bloco-f" aria-labelledby="re1"><h2 id="re1">Reenvio</h2><p>sem reenvio autorizado conhecido</p></section>
+<section class="bloco-f" aria-labelledby="ar1"><h2 id="ar1">Arquivos</h2><div class="arq"><div><a class="btn" href="#" aria-disabled="true" role="link"><svg class="i" aria-hidden="true"><use href="#download"/></svg>XML</a><p class="est">não se aplica</p></div><div><a class="btn" href="#" aria-disabled="true" role="link"><svg class="i" aria-hidden="true"><use href="#download"/></svg>DANFE</a><p class="est">não se aplica</p></div></div><p class="motivo">nota rejeitada não tem XML nem DANFE; os arquivos ficam no reenvio autorizado</p></section>
+</main></div></div></div></div>
+<h2 class="secao">Borda (UJ-2): nota denegada no celular</h2>
+<p class="legenda">DANFE desabilitado com o motivo escrito logo abaixo; XML disponível.</p>
+<div class="phone"><div class="notch"><i></i></div><header class="cab"><div class="linha"><button class="btn ico" type="button" aria-label="Menu"><svg class="i" aria-hidden="true"><use href="#menu"/></svg></button><span class="marca">Painel de NF-e</span></div><div class="campo" role="search"><label class="sr" for="b5">Buscar nota</label><svg class="i" aria-hidden="true"><use href="#search"/></svg><input id="b5" type="search" placeholder="Número, chave, nome, CNPJ ou CPF"><kbd>/</kbd></div></header>
+<main class="tela"><header class="fcab"><div><h1>Empresa Exemplo Gama Ltda</h1><p class="cnpj">77.888.999/0001-81</p></div><div><span class="sel s-den lg"><svg class="i" aria-hidden="true"><use href="#shield-x"/></svg>denegada</span></div>
+<dl><div><dt>Série / número</dt><dd>2 / 3377</dd></div><div><dt>Data de emissão</dt><dd><time datetime="2026-12-08T11:20:00-03:00">08/12/2026 11:20</time></dd></div><div><dt>Valor</dt><dd>R$ 3.250,90</dd></div>
+<div><dt>Destinatário</dt><dd>Distribuidora Exemplo Norte Ltda, 99.000.111/0001-65</dd></div>
+<div><dt>Chave</dt><dd class="chave"><code aria-label="Chave de acesso, 44 dígitos"><span>2926 1277 8889 9900 0181 55</span><span>0020 0003 3771 2041 8865 9</span></code><button class="btn" type="button"><svg class="i" aria-hidden="true"><use href="#copy"/></svg>copiar chave</button></dd></div></dl></header>
+<section class="bloco-f" aria-labelledby="tl2"><h2 id="tl2">Linha do tempo</h2><ol class="tl"><li><span class="dot"></span><div class="ev">Envio<time datetime="2026-12-08T11:20:00-03:00">08/12/2026 11:20</time></div><div class="det">Lote enviado à SEFAZ</div></li>
+<li class="fim den"><span class="dot"></span><div class="ev">Denegação<time datetime="2026-12-08T11:21:00-03:00">08/12/2026 11:21</time></div><div class="det"><b>Código</b> <span class="tab">302</span><br><b>Motivo</b> Uso denegado: irregularidade fiscal do destinatário</div></li></ol></section>
+<section class="bloco-f" aria-labelledby="ar2"><h2 id="ar2">Arquivos</h2><div class="arq">
+<div><a class="btn" href="#"><svg class="i" aria-hidden="true"><use href="#download"/></svg>XML</a><p class="est">disponível</p></div>
+<div><a class="btn" href="#" aria-disabled="true" role="link"><svg class="i" aria-hidden="true"><use href="#download"/></svg>DANFE</a><p class="est">indisponível</p><p class="motivo">Nota denegada não tem DANFE.</p></div></div></section>
+<p class="consulta m">Painel de consulta. Emitir, corrigir e cancelar são feitos no emissor.</p></main></div>
+</div></body></html>
