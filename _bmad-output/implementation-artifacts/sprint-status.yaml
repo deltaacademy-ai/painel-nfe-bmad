@@ -29,14 +29,14 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-16-2026 10:44
-last_updated: 12-16-2026 11:07
+last_updated: 12-16-2026 11:30
 project: painel-nfe-bmad
 project_key: NOKEY
 tracking_system: file-system
 story_location: _bmad-output/implementation-artifacts
 development_status:
   epic-1: in-progress
-  1-1-entrar-no-painel-sem-cadastro-aberto: review
+  1-1-entrar-no-painel-sem-cadastro-aberto: done
   1-2-banco-de-perfis-empresas-e-vínculos-que-recusa-o-que-deve-re: backlog
   1-3-ver-só-as-empresas-vinculadas: backlog
   1-3b-o-painel-conversa-com-a-api-de-nf-e-por-uma-porta-só: backlog
