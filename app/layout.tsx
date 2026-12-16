@@ -9,7 +9,7 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "Painel de NF-e · prática com BMad",
+  title: { template: "%s · Painel de NF-e", default: "Painel de NF-e" },
   description: "Acompanhamento e consulta de NF-e emitida, construído com o BMad Method",
 };
 
