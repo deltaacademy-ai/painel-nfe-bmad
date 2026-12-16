@@ -27,8 +27,9 @@ Painel de acompanhamento e consulta de NF-e de saída, multiempresa, conduzido d
 ## Rodar e verificar
 
 - Use pnpm (`pnpm-lock.yaml`), nunca npm ou yarn. Node 22 ou mais novo (`engines` e `.nvmrc`).
-- Antes de dar algo por pronto, rode `pnpm lint && pnpm type-check && pnpm test && pnpm build`: não há CI, e `pnpm test` (vitest, só `**/*.test.ts`) não checa tipos.
-- A API simulada roda em `pnpm dev` sem configuração; o login exige `.env.local` copiado de `.env.example` com a URL e a chave publicável do Supabase.
+- Antes de dar algo por pronto, rode `pnpm lint && pnpm type-check && pnpm test && pnpm build`: não há CI, e `pnpm test` (vitest) não checa tipos.
+- O vitest tem dois ambientes: `**/*.test.ts` roda em node, e `**/*.test.tsx` roda em jsdom com Testing Library (`@testing-library/react`, `user-event` e `jest-dom`, carregado em `vitest.setup.ts`). Teste de tela usa `.test.tsx`, ao lado do componente, com `next/navigation` e o cliente Supabase mockados. Componente de servidor `async` não roda no vitest.
+- A API simulada roda em `pnpm dev` sem configuração. O resto exige `.env.local` copiado de `.env.example` com a URL e a chave publicável do Supabase: sem elas o proxy responde 500 e o build falha.
 
 ## Convenções que fogem do padrão
 
