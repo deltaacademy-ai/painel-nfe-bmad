@@ -1,0 +1,103 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 12-16-2026 10:44
+last_updated: 12-16-2026 10:44
+project: painel-nfe-bmad
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+development_status:
+  epic-1: backlog
+  1-1-entrar-no-painel-sem-cadastro-aberto: backlog
+  1-2-banco-de-perfis-empresas-e-vínculos-que-recusa-o-que-deve-re: backlog
+  1-3-ver-só-as-empresas-vinculadas: backlog
+  1-3b-o-painel-conversa-com-a-api-de-nf-e-por-uma-porta-só: backlog
+  1-4-admin-cadastra-as-empresas-da-api-e-dá-apelido: backlog
+  1-5-admin-convida-uma-pessoa-e-vincula-empresas: backlog
+  1-6-admin-desativa-reativa-e-reenvia-convite: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-casca-do-painel-com-menu-tema-e-sinal-de-só-consulta: backlog
+  2-2-ficha-da-nota-por-chave-e-link-permanente: backlog
+  2-3-linha-do-tempo-reenvios-ligados-e-aviso-de-só-consulta-na-fi: backlog
+  2-4-baixar-xml-e-danfe-com-estado-explícito: backlog
+  2-5-campo-de-busca-global-e-busca-por-chave: backlog
+  2-5b-listagem-de-notas-que-nunca-sai-do-escopo: backlog
+  2-6-busca-por-número-com-resultados-em-lista: backlog
+  2-7-busca-por-nome-cnpj-e-cpf-do-destinatário: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-dados-simulados-que-exercitam-a-fila: backlog
+  3-2-provável-reenvio-com-um-classificador-único-de-rejeições: backlog
+  3-3-a-fila-de-rejeições-em-aberto-como-tela-inicial: backlog
+  3-4-fila-no-celular-com-carregamento-e-erro: backlog
+  3-5-consultado-às-e-atualizar-na-fila: backlog
+  3-6-aguardando-confirmação-e-fila-só-com-estimativas: backlog
+  3-7-notas-presas-em-processamento-na-fila: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-resumo-no-menu-com-empresas-e-período-na-url: backlog
+  4-2-totais-por-situação-com-rejeitadas-em-aberto-e-resolvidas-se: backlog
+  4-3-atualizar-o-resumo-e-conferir-que-os-números-continuam-baten: backlog
+  4-4-quebra-por-empresa-com-ocorrências: backlog
+  4-5-lista-de-notas-aberta-pelo-total-com-o-mesmo-tamanho-do-núme: backlog
+  4-6-aviso-de-que-os-números-mudaram-desde-a-consulta: backlog
+  epic-4-retrospective: optional
+
+# Lacunas da checagem de prontidão (CONCERNS, 12-16-2026). Resolver antes da história indicada.
+action_items:
+  - epic: 1
+    action: "Antes da 1.1: decidir o ambiente de teste de UI (vitest so pega **/*.test.ts, sem jsdom nem testing-library) e registrar no AGENTS.md; varios AC pedem teste de renderizacao, foco e aria-live"
+    owner: "Hugo"
+    status: open
+  - epic: 1
+    action: "Antes da 1.2: e_admin() deve exigir perfis.ativo = true (review-adversario F2, perdido no AR-37); acrescentar AC e teste de que admin desativado nao escreve e inativo nao le"
+    owner: "Hugo"
+    status: open
+  - epic: 1
+    action: "Antes da 1.2: decidir Supabase local (CLI, db reset, seed.sql, Mailpit) ou projeto remoto do memlog 21; hoje nao existe supabase/"
+    owner: "Hugo"
+    status: open
+  - epic: 1
+    action: "Antes da 1.3b: definir como os testes do adaptador alcancam a simulada, que responde 404 fora de development (servidor rodando ou handler injetado)"
+    owner: "Hugo"
+    status: open
+  - epic: 2
+    action: "Antes da 2.2: resolver a contradicao da chave alfanumerica (2.2 e 2.5 consultam com digito errado pelo AR-41; FR-11 e EXPERIENCE R2 recusam) e registrar a regra no memlog e no UX"
+    owner: "Hugo"
+    status: open
+  - epic: 3
+    action: "Antes da 3.2 e 3.3: decidir linha parcial da Fila (esqueleto de tela inteira vs. por linha, U-04) e a origem da janela de 24 h do provavel reenvio (emissao vs. rejeicao, memlog 29)"
+    owner: "Hugo"
+    status: open
